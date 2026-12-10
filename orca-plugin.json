@@ -1,0 +1,86 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "cctabs",
+  "name": "cctabs",
+  "version": "0.1.0",
+  "description": "Make Claude Code aware of the other tabs in your terminal, so it can message them and hand out work. In Orca, a panel lists every agent tab: send one a message, suspend and wake it, continue its conversation on another Claude account, open new agent tabs, and restore the whole fleet after a restart. Runs the cctabs command line, which your agents use too.",
+  "author": {
+    "name": "Generative Reality",
+    "url": "https://cctabs.com"
+  },
+  "repository": "https://github.com/generativereality/cctabs-orca",
+  "homepage": "https://cctabs.com",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.jpg",
+    "alt": "cctabs for Orca: the Agent tabs panel listing five Claude Code and Codex tabs with their status"
+  },
+  "screenshots": [
+    {
+      "path": "images/shot-tabs.jpg",
+      "alt": "The Agent tabs panel: a workspace picker and five agent tabs, working, idle and suspended",
+      "caption": "Every agent tab in the workspace, and what it is doing"
+    },
+    {
+      "path": "images/shot-message.jpg",
+      "alt": "A picked tab with a message box, Send and Suspend buttons, and an account picker with Continue",
+      "caption": "Message a tab, suspend it, or continue it on another account"
+    },
+    {
+      "path": "images/shot-new.jpg",
+      "alt": "The New agent tab form: name, folder, agent, account and a first message",
+      "caption": "Open agent tabs behind the one you are in"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.247"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "tabs",
+        "title": "cctabs",
+        "icon": "terminal",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "showPanel",
+        "title": "cctabs: show panel",
+        "action": "sidebar.right.toggle"
+      },
+      {
+        "id": "restore",
+        "title": "cctabs: restore agents whose tabs stopped"
+      },
+      {
+        "id": "restoreSuspended",
+        "title": "cctabs: restore agents, suspended"
+      }
+    ],
+    "settings": [
+      {
+        "key": "cctabsPath",
+        "title": "Path to cctabs",
+        "type": "string",
+        "default": "",
+        "placeholder": "Found on its own when empty"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ]
+}
