@@ -22,7 +22,7 @@ Your agents get the same verbs from the command line: `cctabs new`, `cctabs send
 
 ## Install
 
-1. Install cctabs, the release with Orca support or newer:
+1. Install cctabs 0.9.0 or newer (the first release that drives Orca):
 
    ```sh
    npm install -g @generativereality/cctabs
@@ -51,8 +51,9 @@ The panel asks the plugin's worker, and the worker runs the `cctabs` command lin
 `CCTABS_TERMINAL=orca`, one process per action, with no shell. cctabs drives Orca through Orca's
 own `orca` command line. Nothing is sent anywhere else, and the plugin keeps no data of its own.
 
-On Windows the worker runs npm's cctabs entry with `node` directly rather than through
-`cctabs.cmd`, so a message with `&` or `%` in it reaches the tab as written.
+On Windows the worker starts what npm's `cctabs.cmd` would start (cctabs's own program, or its
+entry with `node`) rather than the batch file itself, so a message with `&` or `%` in it reaches
+the tab as written.
 
 ## Develop
 

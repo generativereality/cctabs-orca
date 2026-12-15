@@ -63,14 +63,21 @@ export function candidatePaths(
 }
 
 /**
- * On Windows, npm's `cctabs.cmd` is a batch file, and running one passes every argument
- * through cmd.exe's parser (a message with `&` or `%` in it would break). Run the package's
- * own entry with node instead, which takes the arguments as they are.
+ * On Windows, npm's `cctabs.cmd` is a batch file: Node will not start one without a shell, and a
+ * shell passes every argument through cmd.exe's parser (a message with `&` or `%` in it would
+ * break). Start what the batch file starts instead, which takes the arguments as they are: the
+ * package's own native build (cctabs as one Rust program), else its Node entry run with node
+ * (cctabs 0.9 and earlier, or the launcher). Returns the candidates in that order.
  */
-export function windowsEntryFor(cmdPath: string): string | null {
-  if (!/\.cmd$/i.test(cmdPath)) return null
+export function windowsEntriesFor(cmdPath: string, arch: string): { file: string; prefix: string[] }[] {
+  if (!/\.cmd$/i.test(cmdPath)) return []
   const dir = cmdPath.replace(/[\\/][^\\/]+$/, '')
-  return `${dir}\\node_modules\\@generativereality\\cctabs\\dist\\index.js`
+  const pkg = `${dir}\\node_modules\\@generativereality\\cctabs`
+  return [
+    { file: `${pkg}\\dist\\win32-${arch}\\cctabs.exe`, prefix: [] },
+    { file: 'node', prefix: [`${pkg}\\dist\\index.js`] },
+    { file: 'node', prefix: [`${pkg}\\npm\\cctabs.js`] }
+  ]
 }
 
 /** The PATH cctabs runs with: the worker's, plus the directory cctabs itself lives in. */
@@ -126,12 +133,17 @@ export function looksLikeTabby(workspaces: WorkspaceRow[]): boolean {
   return workspaces.some((w) => w.id === 'tabby')
 }
 
-/** Reads `cctabs account list`: one `name  config-dir` line per account. */
+/**
+ * Reads `cctabs account list`: one indented `name  config-dir` line per account. Anything else is
+ * a notice (on Windows its icon prints as a plain `i`, which must not read as an account).
+ */
 export function parseAccounts(out: string): string[] {
   return out
+    .replace(/\u001b\[[0-9;]*m/g, '')
     .split(/\r?\n/)
+    .filter((line) => /^\s+\S+\s+\S/.test(line))
     .map((line) => line.trim().split(/\s+/)[0])
-    .filter((name) => !!name && /^[A-Za-z0-9][\w.-]*$/.test(name))
+    .filter((name) => /^[A-Za-z0-9][\w.-]*$/.test(name))
 }
 
 /** The last useful line of what a failed cctabs run printed, for the panel. */

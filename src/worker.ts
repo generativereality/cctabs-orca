@@ -17,7 +17,7 @@ import {
   restoreArgs,
   sendArgs,
   supportsOrca,
-  windowsEntryFor
+  windowsEntriesFor
 } from './cctabs'
 import type { CctabsState, OpResult } from './protocol'
 
@@ -30,6 +30,7 @@ export interface RunResult {
 /** Process access, replaced by the tests. */
 export const sys = {
   platform: process.platform as string,
+  arch: process.arch as string,
   env: process.env as Record<string, string | undefined>,
   exists: (path: string) => existsSync(path),
   now: () => Date.now(),
@@ -71,8 +72,10 @@ async function resolveCctabs(orca: OrcaWorkerApi): Promise<Resolved | null> {
   for (const path of candidatePaths(sys.env, sys.platform, configured)) {
     if (!sys.exists(path)) continue
     if (sys.platform === 'win32') {
-      const entry = windowsEntryFor(path)
-      if (entry && sys.exists(entry)) return { file: 'node', prefix: [entry] }
+      const entries = windowsEntriesFor(path, sys.arch)
+      const entry = entries.find((e) => sys.exists(e.prefix[0] ?? e.file))
+      if (entry) return entry
+      if (entries.length) continue
     }
     return { file: path, prefix: [] }
   }

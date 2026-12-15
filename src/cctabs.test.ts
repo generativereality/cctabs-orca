@@ -12,7 +12,7 @@ import {
   parseVersion,
   pathFor,
   supportsOrca,
-  windowsEntryFor
+  windowsEntriesFor
 } from './cctabs'
 
 test('only a cctabs newer than 0.8.1 drives Orca', () => {
@@ -43,11 +43,13 @@ test('looks in the setting first, then PATH, then where npm, bun and Homebrew pu
 test('on Windows, finds npm’s cctabs.cmd and runs its entry with node', () => {
   const paths = candidatePaths({ Path: 'C:\\Windows', APPDATA: 'C:\\Users\\a\\AppData\\Roaming', USERPROFILE: 'C:\\Users\\a' }, 'win32')
   assert.ok(paths.includes('C:\\Users\\a\\AppData\\Roaming\\npm\\cctabs.cmd'))
-  assert.equal(
-    windowsEntryFor('C:\\Users\\a\\AppData\\Roaming\\npm\\cctabs.cmd'),
-    'C:\\Users\\a\\AppData\\Roaming\\npm\\node_modules\\@generativereality\\cctabs\\dist\\index.js'
-  )
-  assert.equal(windowsEntryFor('C:\\tools\\cctabs.exe'), null)
+  const pkg = 'C:\\Users\\a\\AppData\\Roaming\\npm\\node_modules\\@generativereality\\cctabs'
+  assert.deepEqual(windowsEntriesFor('C:\\Users\\a\\AppData\\Roaming\\npm\\cctabs.cmd', 'arm64'), [
+    { file: `${pkg}\\dist\\win32-arm64\\cctabs.exe`, prefix: [] },
+    { file: 'node', prefix: [`${pkg}\\dist\\index.js`] },
+    { file: 'node', prefix: [`${pkg}\\npm\\cctabs.js`] }
+  ])
+  assert.deepEqual(windowsEntriesFor('C:\\tools\\cctabs.exe', 'x64'), [])
   assert.equal(pathFor('C:\\npm\\cctabs.cmd', { Path: 'C:\\Windows' }, 'win32'), 'C:\\Windows;C:\\npm')
 })
 
@@ -87,6 +89,8 @@ test('reads cctabs sessions --json', () => {
 test('reads cctabs account list', () => {
   assert.deepEqual(parseAccounts('  work                   /Users/a/.claude-work\n  client-b               /Users/a/.claude-client-b\n'), ['work', 'client-b'])
   assert.deepEqual(parseAccounts(''), [])
+  assert.deepEqual(parseAccounts('i No other Claude accounts yet. Add one: cctabs account add <name>\n'), [])
+  assert.deepEqual(parseAccounts('\u2139 No other Claude accounts yet. Add one: cctabs account add <name>\n'), [])
 })
 
 test('builds the cctabs command lines', () => {
