@@ -155,6 +155,24 @@ export function lastLine(text: string): string {
   return lines.length ? lines[lines.length - 1].slice(0, 300) : ''
 }
 
+/**
+ * What a finished cctabs process means: its exit code, and a reason the panel can show. A run that
+ * hit the time limit says so (exit 124), instead of failing with nothing to read; a busy or slow
+ * machine is where that happens.
+ */
+export function runResultFor(
+  err: { code?: unknown; killed?: boolean; message?: string } | null,
+  stdout: string,
+  stderr: string,
+  timeoutMs: number
+): { code: number; stdout: string; stderr: string } {
+  if (!err) return { code: 0, stdout, stderr }
+  if (typeof err.code === 'number') return { code: err.code, stdout, stderr }
+  if (err.killed)
+    return { code: 124, stdout, stderr: stderr || `cctabs did not answer within ${Math.round(timeoutMs / 1000)} s and was stopped. The computer may be busy; try again.` }
+  return { code: 127, stdout, stderr: stderr || err.message || '' }
+}
+
 export function problemFor(kind: CctabsProblem['kind'], detail?: string): CctabsProblem {
   if (kind === 'not-installed')
     return { kind, message: `cctabs is not installed, or not where Orca can find it. Install it with ${INSTALL_HINT}, or set its path in this plugin's settings.` }

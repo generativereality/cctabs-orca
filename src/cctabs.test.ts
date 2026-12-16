@@ -11,6 +11,7 @@ import {
   parseSessions,
   parseVersion,
   pathFor,
+  runResultFor,
   supportsOrca,
   windowsEntriesFor
 } from './cctabs'
@@ -102,4 +103,13 @@ test('builds the cctabs command lines', () => {
 
 test('keeps the last line of an error, without colours', () => {
   assert.equal(lastLine('\u001b[31mfirst\u001b[0m\n\n  No tab matches "x"  \n'), 'No tab matches "x"')
+})
+
+test('a run that hit the time limit says so, rather than failing with nothing to read', () => {
+  const r = runResultFor({ killed: true, code: null as unknown as undefined }, '', '', 60_000)
+  assert.equal(r.code, 124)
+  assert.match(r.stderr, /did not answer within 60 s/)
+  assert.equal(runResultFor({ code: 2 }, 'out', 'why', 1000).stderr, 'why')
+  assert.equal(runResultFor({ code: 'ENOENT', message: 'spawn cctabs ENOENT' }, '', '', 1000).code, 127)
+  assert.equal(runResultFor(null, 'ok', '', 1000).code, 0)
 })

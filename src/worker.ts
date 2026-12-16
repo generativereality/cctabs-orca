@@ -15,6 +15,7 @@ import {
   pathFor,
   problemFor,
   restoreArgs,
+  runResultFor,
   sendArgs,
   supportsOrca,
   windowsEntriesFor
@@ -42,8 +43,7 @@ export const sys = {
         { env: env as NodeJS.ProcessEnv, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024, windowsHide: true },
         (error, stdout, stderr) => {
           const err = error as (Error & { code?: unknown; killed?: boolean }) | null
-          const code = !err ? 0 : typeof err.code === 'number' ? err.code : err.killed ? 124 : 127
-          resolve({ code, stdout: String(stdout ?? ''), stderr: String(stderr ?? '') || (err && code === 127 ? err.message : '') })
+          resolve(runResultFor(err, String(stdout ?? ''), String(stderr ?? ''), timeoutMs))
         }
       )
     })
